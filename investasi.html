@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Investasi - LEODRA (Flat vs Smart Capped)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- SheetJS untuk Membaca Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Chart.js untuk Grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- PDF LIBRARIES -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Gaya Global */
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #334155; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 0; } /* Sisi tajam */
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-merriweather { font-family: 'Merriweather', serif; }
+
+        /* Responsive Zoom adjustment for large screens only */
+        @media screen and (min-width: 1280px) { body { zoom: 0.8; } }
+        
+        /* Margin top to clear fixed header */
+        main { margin-top: 6rem !important; }
+        @media screen and (min-width: 768px) { main { margin-top: 7rem !important; } }
+        
+        /* Sidebar Animasi & Collapse */
+        #desktop-sidebar { 
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            overflow-x: hidden; 
+            white-space: nowrap; 
+        }
+        #desktop-sidebar.is-collapsed { width: 5.5rem; }
+        #desktop-sidebar.is-collapsed:hover { width: 16rem; box-shadow: 4px 0 24px rgba(0,0,0,0.08); }
+        
+        #desktop-sidebar.is-collapsed:not(:hover) a.flex,
+        #desktop-sidebar.is-collapsed:not(:hover) button.flex {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            justify-content: center !important;
+        }
+
+        .sidebar-text { 
+            transition: opacity 0.2s, max-width 0.3s; 
+            max-width: 200px; 
+            overflow: hidden; 
+            display: inline-block;
+            vertical-align: middle;
+        }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-text { opacity: 0; max-width: 0; }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-icon-margin { margin-right: 0; }
+        .sidebar-icon-margin { transition: margin-right 0.3s; margin-right: 0.75rem; }
+        
+        #toggle-sidebar-btn { transition: transform 0.3s; }
+        #desktop-sidebar.is-collapsed:not(:hover) #toggle-sidebar-btn { transform: rotate(180deg); }
+        
+        #main-wrapper { transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* =================== CUSTOM KALKULATOR CSS =================== */
+        .container-wrapper {
+            background-color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border-radius: 0; /* Lancip */
+            border: 1px solid #eeeeee;
+            padding: 1.5rem;
+            width: 100%;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 0.25rem; justify-content: flex-start; }
+        .label-wrapper { min-height: 1.5rem; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 0.1rem; }
+
+        .input-field {
+            border: 1px solid #e0e0e0;
+            background-color: #f1f5f9;
+            color: #333;
+            border-radius: 0; /* Lancip */
+            padding: 0.6rem 0.8rem;
+            font-size: 0.875rem;
+            width: 100%;
+            height: 38px;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus { background-color: #ffffff; outline: none; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+        .input-field:disabled { background-color: #e2e8f0; color: #475569; cursor: not-allowed; border-color: #cbd5e1; }
+
+        .file-upload-wrapper {
+            border: 2px dashed #e0e0e0;
+            padding: 1rem;
+            border-radius: 0; /* Lancip */
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            margin-bottom: 1rem;
+        }
+        .file-upload-wrapper.uploaded { border-color: #10b981; background-color: #f0fdf4; }
+
+        .input-label { color: #5a5a5a; font-weight: 700; font-size: 0.70rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        .button-green, .button-light, .download-button {
+            padding: 0.6rem 1rem;
+            border-radius: 0; /* Lancip */
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+        }
+        .button-green { background-color: #0f172a; color: white; }
+        .button-green:hover { background-color: #1e293b; }
+        .button-light { background-color: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .button-light:hover { background-color: #e2e8f0; }
+        .download-button { width: 100%; }
+        .pdf-button { background-color: #dc2626; color: white; }
+        .pdf-button:hover { background-color: #b91c1c; }
+        
+        .results-table {
+            width: 100%; border-collapse: separate; border-spacing: 0; min-width: 800px;
+            font-size: 0.65rem; border: 1px solid #e5e7eb; border-radius: 0; overflow: hidden; /* Lancip */
+        }
+        .results-table th, .results-table td { border-bottom: 1px solid #e5e7eb; border-right: 1px solid #f3f4f6; padding: 0.5rem; text-align: center; white-space: nowrap; vertical-align: middle; }
+        .results-table thead th { background-color: #f8fafc; color: #334155; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .sticky-col { position: sticky; left: 0; z-index: 20; background-color: #ffffff; border-right: 2px solid #f1f5f9 !important; }
+        .row-label { font-weight: 600; color: #475569; text-align: left; background-color: #f8fafc; }
+        .year-header { background-color: #0f172a !important; color: #ffffff !important; text-align: left; font-weight: 700; font-size: 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .net-profit-cell { background-color: #ecfdf5 !important; color: #059669 !important; font-weight: 700; border-left: 2px solid #10b981; }
+        .results-table tbody tr:hover td { background-color: #f8fafc; }
+
+        .info-section { background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 0; padding: 1.5rem; margin-top: 1.5rem; width: 100%; } /* Lancip */
+        
+        .logic-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0; padding: 1.25rem; height: 100%; } /* Lancip */
+        .logic-formula { background-color: #ffffff; border: 1px solid #e2e8f0; padding: 0.5rem; border-radius: 0; font-family: monospace; font-size: 0.75rem; color: #2563eb; display: block; margin-top: 0.5rem; } /* Lancip */
+
+        .chart-container { position: relative; margin-top: 2rem; margin-bottom: 2rem; height: 40vh; min-height: 300px; width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 0; padding: 1rem; } /* Lancip */
+
+        .future-value-display { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; text-align: left; font-size: 0.9rem; color: #334155; margin-bottom: 1.5rem; } /* Lancip */
+        .future-value-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .future-value-row span:last-child { font-size: 0.875rem; font-weight: 700; color: #0f172a; }
+
+        .risk-metric-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 0; padding: 1rem; display: flex; flex-direction: column; gap: 0.25rem; } /* Lancip */
+        .risk-metric-label { font-size: 0.65rem; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.05em; }
+        .risk-metric-value { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+
+        .heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.70rem; }
+        .heatmap-table th, .heatmap-table td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: center; }
+        .heatmap-cell { color: #1e293b; font-weight: 600; }
+
+        .guide-step { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+        .guide-number { background-color: #0f172a; color: white; width: 24px; height: 24px; border-radius: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; } /* Lancip */
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ▼▼▼ HEADER UTAMA ▼▼▼ -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-gray-200 fixed top-0 w-full z-50 transition-all duration-300 h-20 md:h-24">
+        <div class="w-full h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+            
+            <!-- 1. LOGO (KIRI) -->
+            <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                <span class="font-light text-xl md:text-2xl tracking-widest text-black font-merriweather">LEODRA</span>
+            </div>
+
+            <!-- 2. INDIKATOR WAKTU & TANGGAL (TENGAH) -->
+            <div class="flex-1 flex flex-col justify-center items-center px-1 overflow-hidden">
+                <span id="headerRealTimeClock" class="text-red-600 font-medium text-[11px] sm:text-[12px] md:text-sm tracking-wide leading-none whitespace-nowrap mb-0.5" style="font-family: 'Inter', sans-serif;">
+                    --:--:--
+                </span>
+                <span id="headerRealTimeDate" class="text-black font-light text-[9px] sm:text-[10px] md:text-xs tracking-wide leading-none whitespace-nowrap truncate max-w-full" style="font-family: 'Inter', sans-serif;">
+                    -- -- ----
+                </span>
+            </div>
+
+            <!-- 3. AREA KANAN (USER & MENU MOBILE) -->
+            <div class="flex items-center justify-end gap-2 md:gap-4 flex-shrink-0 min-w-[60px]">
+                <!-- Desktop User Info -->
+                <div class="hidden md:flex items-center gap-4">
+                    <div class="text-right">
+                        <!-- Teks Nama Di Desktop (Font Merriweather Eksklusif) -->
+                        <p id="desktop-user-info" class="text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather">Loading...</p>
+                        <div class="flex items-center justify-end gap-1.5 mt-1">
+                            <div class="w-1.5 h-1.5 rounded-none bg-green-500 animate-pulse"></div>
+                            <span class="text-[10px] text-green-600 font-bold tracking-wider uppercase">Online</span>
+                        </div>
+                    </div>
+                    <!-- Foto Profil Desktop -->
+                    <img id="desktop-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm flex-shrink-0">
+                </div>
+                
+                <!-- TOMBOL HAMBURGER & CLOSE (DIJADIKAN SATU DENGAN ANIMASI) -->
+                <button onclick="toggleMenu()" id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-none transition-colors relative w-10 h-10 flex items-center justify-center overflow-hidden" aria-label="Toggle Menu">
+                    <span id="icon-menu" class="absolute transition-all duration-300 transform scale-100 rotate-0 opacity-100 flex items-center justify-center w-full h-full">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </span>
+                    <span id="icon-close" class="absolute transition-all duration-300 transform scale-0 -rotate-90 opacity-0 flex items-center justify-center w-full h-full text-rose-600">
+                        <i data-lucide="x" class="w-7 h-7"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ▼▼▼ MENU MOBILE (OVERLAY - CLEAN & MINIMALIST) ▼▼▼ -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white/90 backdrop-blur-md z-[40] transform translate-x-full transition-transform duration-400 ease-in-out md:hidden flex flex-col pt-20 pb-4 overflow-y-auto">
+        
+        <!-- Bagian Info Akun (Jarak padding atas dan bawah disamakan agar presisi) -->
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center gap-3 flex-shrink-0">
+            <img id="mobile-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-sm flex-shrink-0">
+            <div class="overflow-hidden w-full">
+                <!-- REQ: Font standar (sans-serif), ukuran minimalis tapi tegas -->
+                <p id="mobile-user-name" class="text-[14px] font-sans font-bold text-slate-900 leading-tight tracking-wide truncate">Guest</p>
+                <p id="mobile-user-email" class="text-[11px] font-sans text-slate-500 font-medium tracking-wide truncate mt-0.5">Belum login</p>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-[8px] text-emerald-600 font-bold uppercase tracking-wider">Online</span>
+                    <span class="text-slate-300 mx-1 text-[8px]">•</span>
+                    <span id="mobile-user-time" class="text-[8px] text-slate-400 font-mono uppercase tracking-wider">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bagian Navigasi (Dibuat Rapat, Teks Kecil tapi Tegas/Semibold) -->
+        <div class="flex-1 overflow-y-auto px-6 py-2 flex flex-col w-full">
+            <ul class="flex flex-col w-full text-left">
+                <li class="border-b border-slate-100">
+                    <a href="index.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Home</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="login.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Login</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="beranda.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Beranda</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="berandatrader.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Beranda Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="berandaanalis.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Beranda Analis</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="edukasi.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Edukasi</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="topanalisdantrader.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Top Analis & Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                
+                <!-- MENU AKTIF MOBILE: INVESTASI -->
+                <li class="border-b border-black">
+                    <a href="investasi.html" class="flex items-center justify-between py-2.5 text-[13px] text-black font-bold transition-colors">
+                        <span>Investasi</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-black"></i>
+                    </a>
+                </li>
+                
+                <li class="border-b border-slate-100">
+                    <a href="backtest.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Backtest</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="langganan.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Langganan</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="pengaturan.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Pengaturan</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tombol Logout (Warna abu muda, teks hitam) -->
+        <div class="px-6 mt-4 pb-2 flex-shrink-0">
+            <button onclick="logout()" class="w-full py-3 text-black bg-slate-100 hover:bg-slate-200 transition-colors text-[13px] font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm">
+                Keluar Sesi
+            </button>
+        </div>
+    </div>
+
+    <!-- ▼▼▼ SIDEBAR DESKTOP (KIRI) ▼▼▼ -->
+    <aside id="desktop-sidebar" class="fixed left-0 top-24 bottom-0 w-64 bg-white border-r border-slate-200 z-40 hidden md:flex flex-col py-4 group">
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <div class="flex items-center justify-between px-2 mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest sidebar-text">Menu Navigasi</p>
+                <button onclick="toggleSidebarCollapse()" id="toggle-sidebar-btn" class="p-1 rounded-none text-slate-400 hover:text-[#14213d] hover:bg-slate-100 transition-colors">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <a href="index.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="home" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Home</span>
+            </a>
+            <a href="login.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="log-in" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Login</span>
+            </a>
+            <a href="beranda.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="globe" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Beranda</span>
+            </a>
+            <a href="berandatrader.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Beranda Trader</span>
+            </a>
+            <a href="berandaanalis.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="activity" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Beranda Analis</span>
+            </a>
+            <a href="edukasi.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="graduation-cap" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Education for Student</span>
+            </a>
+            <a href="topanalisdantrader.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="award" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Top Analis Dan Trader</span>
+            </a>
+            
+            <!-- MENU AKTIF SIDEBAR: INVESTASI -->
+            <a href="investasi.html" class="flex items-center px-4 py-2 text-[14px] font-medium rounded-none bg-[#14213d] text-white shadow-md shadow-slate-200 transition-all duration-300">
+                <i data-lucide="trending-up" class="w-[18px] h-[18px] text-white flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Investasi</span>
+            </a>
+            
+            <a href="backtest.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300 mt-2">
+                <i data-lucide="history" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Backtest</span>
+            </a>
+            <a href="langganan.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="credit-card" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Langganan</span>
+            </a>
+            <a href="pengaturan.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="settings" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Pengaturan</span>
+            </a>
+        </nav>
+        
+        <div class="px-4 pb-2 mt-auto">
+            <div class="h-px bg-slate-100 w-full mb-3"></div>
+            <button onclick="logout()" class="w-full flex items-center px-4 py-2.5 text-[14px] font-medium rounded-none text-rose-600 hover:bg-rose-50 transition-all duration-300 mb-3">
+                <i data-lucide="log-out" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Logout</span>
+            </button>
+            <p class="text-[10px] text-slate-400 font-medium text-center w-full sidebar-text">© 2026 LEODRA</p>
+        </div>
+    </aside>
+
+    <!-- ▼▼▼ WRAPPER UNTUK KONTEN UTAMA ▼▼▼ -->
+    <div id="main-wrapper" class="md:ml-64 w-full md:w-[calc(100%-16rem)] flex-grow flex flex-col transition-all duration-300 relative">
+        <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full mb-10">
+            
+            <!-- MULAI KONTEN INVESTASI -->
+            <div class="container-wrapper" id="calculatorContainer">
+                <h1 class="text-lg md:text-xl font-bold font-serif text-gray-900 mb-6 text-center md:text-left border-b border-gray-100 pb-4">Kalkulator Investasi & Backtest</h1>
+
+                <!-- ▼▼▼ PERBAIKAN: LAYOUT BLOK UNGGAH SUPER SEJAJAR & RESPONSIF ▼▼▼ -->
+                <div class="flex flex-col lg:flex-row gap-5 mb-6 items-stretch">
+                    
+                    <!-- KIRI: INPUT PARAMETER (Flex-1 agar mengisi ruang) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1" id="inputSection">
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="investmentAmount" class="input-label">Modal Awal ($)</label>
+                            </div>
+                            <input type="number" id="investmentAmount" class="input-field" value="100000" placeholder="100000">
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="pairSelect" class="input-label">Instrumen</label>
+                            </div>
+                            <select id="pairSelect" class="input-field cursor-not-allowed bg-gray-200 text-slate-500 font-bold" disabled title="Akan terisi otomatis saat Anda mengunggah laporan Excel">
+                                <option value="">-- Menunggu Data --</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="riskPerTradePercentage" class="input-label">Risk / Trade (%)</label>
+                            </div>
+                            <input type="number" id="riskPerTradePercentage" class="input-field" value="1" step="0.01" placeholder="1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="monthlyReturn" class="input-label">Target Bln (%)</label>
+                                
+                                <div class="flex items-center ml-2">
+                                     <input type="checkbox" id="compareChartToggle" class="w-3 h-3 text-blue-600 bg-white border-gray-300 rounded-none focus:ring-blue-500 focus:ring-2">
+                                     <label for="compareChartToggle" class="ml-1 text-[9px] text-gray-500 font-bold cursor-pointer select-none uppercase tracking-wider">Bandingkan Flat</label>
+                                </div>
+                            </div>
+                            <input type="number" id="monthlyReturn" class="input-field" value="5" step="0.01" placeholder="Kosong = Flat Mode" title="Kosongkan untuk perhitungan kalkulasi biasa tanpa compounding.">
+                        </div>
+                    </div>
+
+                    <!-- KANAN: UPLOAD DATA EXCEL/CSV -->
+                    <div class="w-full lg:w-1/4 lg:min-w-[250px]">
+                        <div class="file-upload-wrapper p-4 bg-gray-50 m-0 h-full flex flex-col items-center justify-center transition-colors hover:bg-gray-100" id="dropZone">
+                            <input type="file" id="csvFileInput" accept=".csv, .xlsx" class="hidden">
+                            <!-- Label ditarik tinggi penuh (h-full) agar ikon berada persis di tengah secara vertikal dan sejajar dgn blok kiri -->
+                            <label for="csvFileInput" class="cursor-pointer w-full text-center h-full flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 bg-white rounded-none shadow-sm flex items-center justify-center mx-auto mb-3 text-blue-600 border border-gray-200 transition-transform hover:scale-105">
+                                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                                </div>
+                                <p class="text-[13px] font-bold text-gray-800 tracking-wide leading-tight">Unggah Data</p>
+                                <p class="text-[10px] text-gray-500 mt-1 font-medium leading-tight" id="fileStatusText">Menerima Pips / Rekap (.xlsx, .csv)</p>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- ▲▲▲ AKHIR PERBAIKAN LAYOUT ▲▲▲ -->
+
+                <div class="bg-gray-50 border border-gray-200 rounded-none p-4 mb-6">
+                    <h3 class="text-xs font-bold text-gray-800 mb-4 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="wallet" class="w-4 h-4 text-emerald-600"></i> Manajemen Arus Kas
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="monthlyDeposit" class="input-label">Deposit Rutin/Bln ($)</label>
+                            </div>
+                            <input type="number" id="monthlyDeposit" class="input-field" value="0" placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <div class="label-wrapper">
+                                <label for="monthlyWithdrawal" class="input-label">Penarikan Rutin/Bln ($)</label>
+                            </div>
+                            <input type="number" id="monthlyWithdrawal" class="input-field" value="0" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-8">
+                    <button id="resetBtn" class="button-light flex-1 order-2 sm:order-1 border-gray-300"><i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i> Reset Form</button>
+                    <button id="calculateBtn" class="button-green flex-1 order-1 sm:order-2 shadow-lg"><i data-lucide="play" class="w-4 h-4 mr-2 fill-current"></i> Hitung Proyeksi</button>
+                </div>
+
+                <!-- Hasil Kalkulasi Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="future-value-display !mb-0 !h-full border-l-4 border-l-blue-600">
+                        <div class="future-value-row">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Saldo Akhir (Real Balance)</span>
+                            <span id="futureValue" class="text-blue-700 text-sm font-bold">0 USD</span>
+                        </div>
+                        <div class="future-value-row" style="border-top: 1px solid #e2e8f0; padding-top: 0.75rem;">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Pertumbuhan</span>
+                            <span id="totalGrowth" class="text-emerald-600 font-bold">0.00%</span>
+                        </div>
+                    </div>
+
+                    <div class="future-value-display !mb-0 !h-full border-l-4 border-l-rose-500">
+                        <div class="future-value-row">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Max Drawdown (Terbesar)</span>
+                            <span id="maxDrawdownDisplay" class="text-rose-600 text-sm font-bold">0.00%</span>
+                        </div>
+                        <div class="future-value-row" style="border-top: 1px solid #e2e8f0; padding-top: 0.5rem;">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Nilai Rugi Max DD</span>
+                            <span id="maxDrawdownValueDisplay" class="text-rose-600 font-medium">0 USD</span>
+                        </div>
+                        <div class="future-value-row" style="border-top: 1px solid #e2e8f0; padding-top: 0.5rem;">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Basis Modal Risiko (Lot)</span>
+                            <span id="riskCapitalDisplay" class="text-gray-700 font-bold">0 USD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FITUR RISK METRICS DASHBOARD -->
+                <div id="riskMetricsDashboard" class="hidden mb-8">
+                    <h3 class="text-xs font-bold text-gray-800 mb-3 uppercase tracking-wider border-b border-gray-100 pb-2">Transparansi Risiko & Kualitas Aset</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div class="risk-metric-card bg-slate-50">
+                            <span class="risk-metric-label">Sharpe Ratio</span>
+                            <span id="sharpeRatioVal" class="risk-metric-value text-blue-600">N/A</span>
+                            <span class="text-[9px] text-gray-400 font-medium">Annualized</span>
+                        </div>
+                        <div class="risk-metric-card bg-slate-50">
+                            <span class="risk-metric-label">Sortino Ratio</span>
+                            <span id="sortinoRatioVal" class="risk-metric-value text-indigo-600">N/A</span>
+                            <span class="text-[9px] text-gray-400 font-medium">Downside Only</span>
+                        </div>
+                        <div class="risk-metric-card bg-slate-50">
+                            <span class="risk-metric-label">Profit Factor</span>
+                            <span id="profitFactorVal" class="risk-metric-value text-emerald-600">N/A</span>
+                            <span class="text-[9px] text-gray-400 font-medium">Gross Win/Loss</span>
+                        </div>
+                        <div class="risk-metric-card bg-slate-50">
+                            <span class="risk-metric-label">Win Rate</span>
+                            <span id="winRateVal" class="risk-metric-value">N/A</span>
+                            <span class="text-[9px] text-gray-400 font-medium">Winning Trades %</span>
+                        </div>
+                        <div class="risk-metric-card bg-slate-50">
+                            <span class="risk-metric-label">Prob. Loss</span>
+                            <span id="lossProbVal" class="risk-metric-value text-rose-600">N/A</span>
+                            <span class="text-[9px] text-gray-400 font-medium">Losing Trades %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border border-gray-200 mb-8 rounded-none shadow-sm w-full">
+                    <table class="results-table w-full" id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="sticky-col z-30" style="min-width: 80px;">Tahun</th>
+                                <th colspan="12" style="border-bottom: 2px solid #e2e8f0;">Bulan</th>
+                                <th rowspan="2" class="sticky right-0 z-20 bg-gray-50 border-l border-gray-200">Total</th>
+                            </tr>
+                            <tr>
+                                <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th>Jun</th>
+                                <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th>Des</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                            <!-- Results -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FITUR VISUALISASI DATA: HEATMAP & DRAWDOWN -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8 hidden" id="advancedCharts">
+                    <div class="bg-white border border-gray-200 rounded-none p-4 shadow-sm overflow-hidden w-full">
+                        <h3 class="text-xs font-bold text-gray-800 mb-3 uppercase tracking-wider border-b border-gray-100 pb-2">Heatmap Kinerja Bulanan (%)</h3>
+                        <div class="overflow-x-auto w-full" id="heatmapContainer"></div>
+                    </div>
+                    <div class="bg-white border border-gray-200 rounded-none p-4 shadow-sm w-full">
+                        <h3 class="text-xs font-bold text-gray-800 mb-3 uppercase tracking-wider border-b border-gray-100 pb-2">Underwater Chart (Drawdown)</h3>
+                        <div class="h-[200px] w-full">
+                            <canvas id="drawdownChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container shadow-sm w-full overflow-hidden">
+                    <h3 class="text-xs font-bold text-gray-800 mb-3 uppercase tracking-wider border-b border-gray-100 pb-2">Grafik Perkumbuhan Ekuitas</h3>
+                    <div class="h-[300px] w-full relative">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10 pt-4 border-t border-gray-100">
+                    <button id="downloadExcelBtn" class="download-button bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 mt-0"><i data-lucide="file-spreadsheet" class="w-4 h-4 mr-2"></i> Unduh Laporan Excel</button>
+                    <button id="downloadPdfBtn" class="download-button pdf-button mt-0 border border-rose-700 shadow-md"><i data-lucide="file-text" class="w-4 h-4 mr-2"></i> Unduh Laporan PDF</button>
+                </div>
+
+                <!-- Bagian Penjelasan / Panduan Pengguna -->
+                <section class="info-section bg-slate-50 border-slate-200 !mt-0 !mb-0 w-full">
+                    <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2"><i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i> Panduan Singkat</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-[11px] font-bold text-gray-500 mb-4 uppercase tracking-widest">Cara Penggunaan</h3>
+                            <div class="guide-step">
+                                <div class="guide-number">1</div>
+                                <div class="text-xs text-gray-700 leading-relaxed">
+                                    <strong class="text-gray-900 block mb-0.5">Upload Data</strong> Masukkan file Laporan Backtest Pips Anda.
+                                </div>
+                            </div>
+                            <div class="guide-step">
+                                <div class="guide-number">2</div>
+                                <div class="text-xs text-gray-700 leading-relaxed">
+                                    <strong class="text-gray-900 block mb-0.5">Isi Modal & Risiko</strong> Tentukan modal awal dan persentase risiko (Instrumen otomatis terisi).
+                                </div>
+                            </div>
+                            <div class="guide-step">
+                                <div class="guide-number">3</div>
+                                <div class="text-xs text-gray-700 leading-relaxed">
+                                    <strong class="text-gray-900 block mb-0.5">Target Bulanan (%)</strong> 
+                                    - <strong class="text-blue-600">Isi Angka:</strong> Mode Smart. Compounding lot HANYA JIKA target tembus.<br>
+                                    - <strong class="text-rose-600">Kosongkan:</strong> Mode Flat. Resiko selalu berdasarkan modal awal.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-[11px] font-bold text-gray-500 mb-4 uppercase tracking-widest">Arti Warna Tabel</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-3 bg-white p-3 rounded-none border border-gray-200 shadow-sm">
+                                    <span class="w-3 h-3 mt-0.5 rounded-none bg-green-600 flex-shrink-0"></span>
+                                    <div class="text-xs">
+                                        <span class="font-bold text-green-700">Hijau (Target Tercapai)</span>
+                                        <p class="text-gray-500 mt-1">Saldo Naik + Lot Bulan Depan NAIK.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3 bg-white p-3 rounded-none border border-gray-200 shadow-sm">
+                                    <span class="w-3 h-3 mt-0.5 rounded-none bg-orange-500 flex-shrink-0"></span>
+                                    <div class="text-xs">
+                                        <span class="font-bold text-orange-600">Oranye (Profit < Target)</span>
+                                        <p class="text-gray-500 mt-1">Saldo Naik (Uang masuk) + Lot Bulan Depan TETAP.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3 bg-white p-3 rounded-none border border-gray-200 shadow-sm">
+                                    <span class="w-3 h-3 mt-0.5 rounded-none bg-red-600 flex-shrink-0"></span>
+                                    <div class="text-xs">
+                                        <span class="font-bold text-red-600">Merah (Rugi)</span>
+                                        <p class="text-gray-500 mt-1">Saldo Turun. Dalam mode Flat, Lot tetap.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="info-section !mt-4 bg-white border-t-0 border-x border-b border-slate-200 w-full" id="logicSection">
+                    <h2 class="text-[11px] font-bold text-gray-500 mb-4 uppercase tracking-widest">Bedah Logika Teknis</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="logic-card shadow-sm">
+                            <h3 class="text-xs text-gray-900 font-bold mb-2 uppercase tracking-wide">Mode Flat</h3>
+                            <p class="text-[11px] text-gray-600 leading-relaxed mb-3">
+                                Kalkulasi keuntungan biasa. Basis Resiko (Lot) <strong>SELALU SAMA</strong> dengan Modal Awal.
+                            </p>
+                            <code class="logic-formula bg-slate-100 text-slate-800 border-slate-200">Risk Base = Start Capital</code>
+                        </div>
+                
+                        <div class="logic-card shadow-sm">
+                            <h3 class="text-xs text-gray-900 font-bold mb-2 uppercase tracking-wide">Mode Capped</h3>
+                            <p class="text-[11px] text-gray-600 leading-relaxed mb-3">
+                                Basis Resiko naik jika <strong>Profit >= Target</strong>. Jika Oranye, saldo naik tapi resiko lot tetap.
+                            </p>
+                            <code class="logic-formula bg-slate-100 text-blue-700 border-slate-200">Update Risk if >= Target</code>
+                        </div>
+
+                         <div class="logic-card shadow-sm">
+                            <h3 class="text-xs text-gray-900 font-bold mb-2 uppercase tracking-wide">ROI Global</h3>
+                            <p class="text-[11px] text-gray-600 leading-relaxed mb-3">
+                                Persentase (%) dihitung berdasarkan Modal Awal, bukan saldo berjalan.
+                            </p>
+                            <code class="logic-formula bg-slate-100 text-emerald-700 border-slate-200">ROI = Sum(PnL) / Input * 100</code>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+            <!-- AKHIR KONTEN INVESTASI -->
+        </main>
+
+        <!-- ▼▼▼ FOOTER PROFESIONAL & DESKRIPTIF ▼▼▼ -->
+        <footer class="bg-[#14213d] text-white mt-auto w-full border-t border-[#14213d] relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 mb-8">
+                    <!-- Kiri: Brand & Deskripsi -->
+                    <div class="col-span-1 sm:col-span-2 md:col-span-6 lg:col-span-5 text-center sm:text-left">
+                        <span class="font-light text-xl md:text-2xl tracking-widest text-white font-merriweather block mb-3 md:mb-4">LEODRA</span>
+                        <p class="text-[11px] md:text-xs text-slate-300 leading-relaxed text-justify sm:text-left">
+                            Platform manajemen risiko dan analitik trading profesional. <br class="hidden lg:block mb-2">
+                            <strong class="text-white">Keunggulan Eksklusif:</strong> Satu-satunya layanan dengan integrasi otomatis <strong>Backtest berbasis Excel (TF)</strong>, presisi kustomisasi <em>Take Profit/Risk Ratio</em> dinamis, serta analitik probabilitas performa mendalam yang tidak tersedia pada kalkulator trading konvensional.
+                        </p>
+                    </div>
+
+                    <!-- Tengah: Menu Navigasi -->
+                    <div class="col-span-1 md:col-span-4 lg:col-span-5 flex flex-col items-center sm:items-start md:pl-8 lg:pl-16 w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-3 md:mb-4 border-b border-white/10 pb-2 w-full max-w-[200px] text-center sm:text-left">Menu Navigasi</h4>
+                        <div class="grid grid-cols-2 gap-x-4 md:gap-x-8 gap-y-3 text-[10px] md:text-[11px] font-bold tracking-wider uppercase text-slate-300 w-full max-w-[280px]">
+                            <a href="index.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Home</a>
+                            
+                            <!-- MENU AKTIF: Investasi (Teks Putih) -->
+                            <a href="investasi.html" class="text-white flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-white"></i> <span class="border-b border-white pb-0.5">Investasi</span></a>
+                            
+                            <a href="login.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Login</a>
+                            <a href="backtest.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Backtest</a>
+                            <a href="beranda.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda</a>
+                            <a href="berandatrader.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Trader</a>
+                            <a href="berandaanalis.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Analis</a>
+                            <a href="edukasi.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Education for Student</a>
+                            <a href="topanalisdantrader.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Top Analis Dan Trader</a>
+                            <a href="langganan.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Langganan</a>
+                            <a href="pengaturan.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Pengaturan</a>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Sosial Media & Kontak -->
+                    <div class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col items-center sm:items-start md:items-end w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-400 mb-3 md:mb-4 border-b border-white/10 pb-2 w-full max-w-[150px] md:max-w-[120px] text-center sm:text-left md:text-right">Terhubung</h4>
+                        <div class="flex flex-row md:flex-col items-center sm:items-start md:items-end gap-4 md:gap-3">
+                            <a href="https://instagram.com" target="_blank" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors group">
+                                <span class="text-[10px] md:text-[11px] font-bold tracking-wider uppercase hidden md:block">Instagram</span>
+                                <i data-lucide="instagram" class="w-5 h-5 md:w-4 md:h-4 group-hover:scale-110 transition-transform"></i>
+                            </a>
+                            <a href="mailto:support@leodra.com" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors group" title="Email Support">
+                                <span class="text-[10px] md:text-[11px] font-bold tracking-wider uppercase hidden md:block">Support</span>
+                                <i data-lucide="mail" class="w-5 h-5 md:w-4 md:h-4 group-hover:scale-110 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian Bawah: Disclaimer & Copyright -->
+                <div class="border-t border-white/10 pt-5 flex flex-col lg:flex-row justify-between items-center gap-4 md:gap-6 text-[9px] md:text-[10px] text-slate-400 text-center lg:text-left">
+                    <div class="max-w-4xl leading-relaxed">
+                        <strong class="text-slate-300">Peringatan Risiko:</strong> Trading pada instrumen keuangan membawa tingkat risiko tinggi. LEODRA adalah alat bantu analisis dan tidak menyediakan saran investasi. 
+                        <span class="inline-block mt-2 lg:mt-0 lg:ml-2">
+                            <a href="#" class="hover:text-slate-300 underline transition-colors">Syarat & Ketentuan</a> &bull; 
+                            <a href="#" class="hover:text-slate-300 underline transition-colors">Kebijakan Privasi</a>
+                        </span>
+                    </div>
+                    
+                    <div class="flex flex-col items-center lg:items-end gap-1.5 md:gap-2 flex-shrink-0">
+                        <div class="flex items-center gap-2 md:gap-3 font-medium tracking-wide">
+                            <span class="flex items-center gap-1 md:gap-1.5"><span class="w-1.5 h-1.5 rounded-none bg-emerald-500 animate-pulse"></span> Sistem Normal</span>
+                            <span class="text-white/20">|</span>
+                            <span>Versi 1.2.0</span>
+                        </div>
+                        <p>&copy; 2026 LEODRA Analytics. Hak Cipta Dilindungi.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div> <!-- PENUTUP WRAPPER KONTEN -->
+
+    <!-- ▼▼▼ LOGIKA JAVASCRIPT GABUNGAN ▼▼▼ -->
+    <script>
+        // Variabel Global Kalkulator
+        let myChart = null; 
+        let drawdownChart = null; 
+        let startCapitalGlobal = 0;
+
+        // --- HELPER UNTUK ANIMASI GRAFIK PROGRESIF (ALUR BELAJAR) ---
+        const getLineAnimationConfig = (dataValues) => {
+            const totalDuration = 1200; // Cepat & halus
+            const len = dataValues.length || 1;
+            const delayBetweenPoints = totalDuration / len;
+            
+            const previousY = (ctx) => {
+                if (ctx.index === 0) {
+                    return ctx.chart.scales.y.getPixelForValue(dataValues[0]);
+                }
+                const meta = ctx.chart.getDatasetMeta(ctx.datasetIndex);
+                if (meta.data[ctx.index - 1]) {
+                    return meta.data[ctx.index - 1].getProps(['y'], true).y;
+                }
+                return ctx.chart.scales.y.getPixelForValue(dataValues[ctx.index]);
+            };
+            
+            return {
+                x: {
+                    type: 'number', easing: 'linear', duration: delayBetweenPoints, from: NaN,
+                    delay(ctx) {
+                        if (ctx.type !== 'data' || ctx.xStarted) return 0;
+                        ctx.xStarted = true;
+                        return ctx.index * delayBetweenPoints;
+                    }
+                },
+                y: {
+                    type: 'number', easing: 'linear', duration: delayBetweenPoints, from: previousY,
+                    delay(ctx) {
+                        if (ctx.type !== 'data' || ctx.yStarted) return 0;
+                        ctx.yStarted = true;
+                        return ctx.index * delayBetweenPoints;
+                    }
+                }
+            };
+        };
+
+        function formatUSD(num) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num) + ' USD';
+        }
+        function formatK(num) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num);
+        }
+
+        // Helpers untuk Risiko
+        function calculateStandardDeviation(values) {
+            const n = values.length; if (n === 0) return 0;
+            const mean = values.reduce((a, b) => a + b, 0) / n;
+            return Math.sqrt(values.map(x => Math.pow(x - mean, 2)).reduce((a, b) => a + b, 0) / n);
+        }
+        function calculateDownsideDeviation(values, target = 0) {
+            const n = values.length; if (n === 0) return 0;
+            const sumSq = values.map(x => Math.min(x - target, 0)).map(x => Math.pow(x, 2)).reduce((a, b) => a + b, 0);
+            return sumSq === 0 ? 0 : Math.sqrt(sumSq / n);
+        }
+        function average(arr) { return arr.length === 0 ? 0 : arr.reduce((a, b) => a + b, 0) / arr.length; }
+
+        // Fitur Ekspor CSV
+        function exportToCsv(filename) {
+            const table = document.querySelector('.results-table');
+            let csv = [];
+            const rows = table.querySelectorAll("tr");
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll("td, th");
+                for (let j = 0; j < cols.length; j++) {
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, " ").trim().replace(/,/g, ""); 
+                    row.push(data);
+                }
+                csv.push(row.join(","));        
+            }
+            const csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+            const downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink); downloadLink.click(); document.body.removeChild(downloadLink);
+        }
+
+        // Fitur Ekspor PDF
+        async function exportToPdf() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4'); 
+            doc.setFontSize(16); doc.text("Laporan Simulasi Capped Compounding", 14, 20);
+            
+            const investAmount = document.getElementById('investmentAmount').value;
+            const pairSelect = document.getElementById('pairSelect');
+            const pair = pairSelect.options[pairSelect.selectedIndex] ? pairSelect.options[pairSelect.selectedIndex].text : "-";
+            const futureVal = document.getElementById('futureValue').innerText;
+            
+            doc.setFontSize(10); let startY = 30;
+            doc.text(`Tanggal Laporan: ${new Date().toLocaleDateString('id-ID')}`, 14, startY);
+            doc.text(`Modal Awal: ${formatUSD(investAmount)} | Instrumen: ${pair}`, 14, startY + 6);
+            doc.text(`Saldo Akhir: ${futureVal}`, 14, startY + 12);
+            
+            doc.autoTable({
+                html: '#resultsTable', 
+                startY: startY + 20,   
+                theme: 'grid', headStyles: { fillColor: [15, 23, 42], fontSize: 7 }, bodyStyles: { fontSize: 7 }
+            });
+            doc.save(`Laporan_Investasi_${new Date().toISOString().slice(0, 10)}.pdf`);
+        }
+
+        // Render Grafik Pertumbuhan
+        function renderChart(labels, data, secondDataset = null) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(5, 150, 105, 0.2)'); 
+            gradient.addColorStop(1, 'rgba(5, 150, 105, 0.0)'); 
+
+            if (myChart) myChart.destroy(); 
+            const datasets = [{
+                label: 'Compounding (Capped)', data: data, borderColor: '#059669', 
+                backgroundColor: gradient, borderWidth: 2, pointRadius: 1, pointHitRadius: 6, fill: true, tension: 0 
+            }];
+
+            if (secondDataset) {
+                datasets.push({
+                    label: 'Flat (Tanpa Compounding)', data: secondDataset, borderColor: '#9ca3af', 
+                    backgroundColor: 'rgba(0,0,0,0)', borderWidth: 2, borderDash: [5, 5], pointRadius: 1, pointHitRadius: 6, fill: false, tension: 0 
+                });
+            } else {
+                datasets[0].label = 'Saldo Ekuitas Real (USD)';
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'line', data: { labels: labels, datasets: datasets },
+                options: {
+                    animation: getLineAnimationConfig(data),
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    interaction: { mode: 'index', intersect: false },
+                    layout: { padding: { bottom: 10 } }, // Memberikan jarak agar label tidak menabrak grafik terbawah
+                    plugins: { 
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let lbl = context.dataset.label || ''; if (lbl) lbl += ': ';
+                                    let val = context.parsed.y; let grw = 0;
+                                    if (startCapitalGlobal > 0) grw = ((val - startCapitalGlobal) / startCapitalGlobal) * 100;
+                                    return lbl + formatUSD(val) + ` (${grw >= 0 ? '+' : ''}${grw.toFixed(2)}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: { 
+                        x: { ticks: { maxRotation: 45, minRotation: 45 } },
+                        y: { grace: '10%' } // Ini kunci agar bagian atas dan bawah grafik tidak menyentuh batas canvas
+                    }
+                }
+            });
+        }
+
+        // Render Grafik Drawdown
+        function renderDrawdownChart(labels, ddData) {
+            const ctx = document.getElementById('drawdownChart').getContext('2d');
+            if (drawdownChart) drawdownChart.destroy();
+            drawdownChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: labels, datasets: [{ label: 'Global Drawdown %', data: ddData, borderColor: '#dc2626', backgroundColor: 'rgba(220, 38, 38, 0.1)', borderWidth: 1, pointRadius: 0, fill: true, tension: 0 }] },
+                options: { 
+                    animation: getLineAnimationConfig(ddData),
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    scales: { y: { min: -100, max: 0 }, x: { display: false } }, 
+                    plugins: { legend: { display: false } } 
+                }
+            });
+        }
+
+        // Render Heatmap
+        function renderHeatmap(monthlyData, years) {
+            const container = document.getElementById('heatmapContainer');
+            let html = '<table class="heatmap-table"><thead><tr><th class="bg-gray-50">Year</th>';
+            ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].forEach(m => html += `<th class="bg-gray-50">${m}</th>`);
+            html += '</tr></thead><tbody>';
+
+            years.forEach(year => {
+                html += `<tr><td class="font-bold bg-gray-50">${year}</td>`;
+                for(let m=0; m<12; m++) {
+                    const key = `${year}-${m}`; const data = monthlyData[key];
+                    if(data && data.hasData) {
+                        const growth = data.actualGrowthPct; let color = '#f8fafc'; let textColor = '#0f172a';
+                        if(growth > 0) {
+                            const intensity = Math.min(growth * 10, 100) / 100; 
+                            color = `rgba(16, 185, 129, ${0.2 + (intensity * 0.8)})`; 
+                            if(intensity > 0.5) textColor = 'white';
+                        } else if(growth < 0) {
+                            const intensity = Math.min(Math.abs(growth) * 10, 100) / 100; 
+                            color = `rgba(225, 29, 72, ${0.2 + (intensity * 0.8)})`;
+                            if(intensity > 0.5) textColor = 'white';
+                        }
+                        html += `<td style="background-color:${color}; color:${textColor}" class="heatmap-cell">${growth.toFixed(1)}%</td>`;
+                    } else { html += `<td class="text-gray-300">-</td>`; }
+                }
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // DOMContentLoaded UTAMA
+        document.addEventListener('DOMContentLoaded', () => {
+            if(window.lucide) window.lucide.createIcons();
+            
+            updateHeaderTime(); setInterval(updateHeaderTime, 1000); loadUserData();
+
+            // Fitur Kalkulator Init
+            const investmentAmountInput = document.getElementById('investmentAmount');
+            const pairSelect = document.getElementById('pairSelect');
+            const riskPerTradePercentageInput = document.getElementById('riskPerTradePercentage');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const futureValueSpan = document.getElementById('futureValue');
+            const riskCapitalDisplaySpan = document.getElementById('riskCapitalDisplay');
+            const totalGrowthSpan = document.getElementById('totalGrowth');
+            const maxDrawdownDisplaySpan = document.getElementById('maxDrawdownDisplay'); 
+            const maxDrawdownValueDisplaySpan = document.getElementById('maxDrawdownValueDisplay'); 
+
+            const resultsTableBody = document.getElementById('resultsTableBody');
+            const csvFileInput = document.getElementById('csvFileInput');
+            const fileStatusText = document.getElementById('fileStatusText');
+            const dropZone = document.getElementById('dropZone');
+            const downloadExcelBtn = document.getElementById('downloadExcelBtn');
+            const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+            const monthlyReturnInput = document.getElementById('monthlyReturn');
+            const compareChartToggle = document.getElementById('compareChartToggle');
+            
+            const monthlyDepositInput = document.getElementById('monthlyDeposit');
+            const monthlyWithdrawalInput = document.getElementById('monthlyWithdrawal');
+            const riskDashboard = document.getElementById('riskMetricsDashboard');
+            const advancedCharts = document.getElementById('advancedCharts');
+            
+            let uploadedCSVData = null; 
+            let lastFileName = "";
+            const STORAGE_KEY = "investCalcData_v14_auto_pair"; // Kunci penyimpanan baru
+
+            function updateInstrumentFromData() {
+                if (!uploadedCSVData || uploadedCSVData.length === 0) return;
+                
+                // Cari semua nilai unik di kolom "Aset"
+                const pairs = [...new Set(uploadedCSVData.map(d => d['Aset']).filter(Boolean))];
+                
+                if (pairs.length > 0) {
+                    pairSelect.innerHTML = '';
+                    pairs.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p; opt.textContent = p;
+                        pairSelect.appendChild(opt);
+                    });
+                    
+                    // Tambahkan indikator "Campuran" jika ada banyak pair dalam satu file
+                    if (pairs.length > 1) {
+                        const opt = document.createElement('option');
+                        opt.value = "Campuran"; opt.textContent = "Data Beragam Aset";
+                        pairSelect.insertBefore(opt, pairSelect.firstChild);
+                        pairSelect.value = "Campuran";
+                    }
+                }
+            }
+
+            function loadFromStorage() {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    if(data.investment) investmentAmountInput.value = data.investment;
+                    if(data.risk) riskPerTradePercentageInput.value = data.risk;
+                    if(data.monthlyReturn !== undefined) monthlyReturnInput.value = data.monthlyReturn;
+                    if(data.compareMode !== undefined) compareChartToggle.checked = data.compareMode;
+                    
+                    if(data.fileData && data.fileData.length > 0) {
+                        uploadedCSVData = data.fileData;
+                        lastFileName = data.fileName || "File Tersimpan";
+                        fileStatusText.textContent = `Data Dimuat: ${lastFileName}`;
+                        fileStatusText.className = "text-[10px] text-blue-600 font-semibold mt-1";
+                        dropZone.classList.add('uploaded');
+                        
+                        updateInstrumentFromData();
+                        if(data.pair) pairSelect.value = data.pair;
+                        
+                        setTimeout(calculateFromCSV, 500);
+                    }
+                }
+            }
+
+            function saveToStorage() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    investment: investmentAmountInput.value, pair: pairSelect.value,
+                    risk: riskPerTradePercentageInput.value, monthlyReturn: monthlyReturnInput.value,
+                    compareMode: compareChartToggle.checked, fileData: uploadedCSVData, fileName: lastFileName
+                }));
+            }
+
+            const inputs = [investmentAmountInput, riskPerTradePercentageInput, monthlyReturnInput, monthlyDepositInput, monthlyWithdrawalInput, compareChartToggle];
+            inputs.forEach(input => { input.addEventListener('input', saveToStorage); input.addEventListener('change', saveToStorage); });
+
+            // ▼▼▼ PERBAIKAN: MESIN PARSER DUAL-FORMAT (MAMPU MEMBACA 2 JENIS FILE) ▼▼▼
+            window.restoreSummaryFromData = function(rows) {
+                let html = '';
+                let chartLabels = ['Start'];
+                let chartData = [];
+                let finalBalance = 0;
+                let globalMaxDD = 0;
+                let startCapInferred = 0;
+
+                for(let i=0; i<rows.length; i++) {
+                    let r = rows[i];
+                    // Deteksi Baris Header Tahun (contoh: "2026", "Result - XAUUSD")
+                    if(r.length > 0 && /^\d{4}$/.test(String(r[0]).trim())) {
+                        let year = String(r[0]).trim();
+                        let pair = String(r[1] || "").replace("Result - ", "").trim();
+
+                        html += `<tr class="bg-slate-50"><th class="sticky-col year-header z-20">${year}</th><td colspan="13" class="text-left year-header pl-4"><span class="opacity-90 font-light">Result - </span> ${pair} </td></tr>`;
+
+                        let labelsMap = [
+                            {key: 'Saldo Akhir ($)', class: 'font-bold text-blue-700'},
+                            {key: 'Profit Bersih ($)', class: 'font-bold'},
+                            {key: 'Lot (Min-Max)', class: ''},
+                            {key: 'Pertumbuhan (%)', class: 'font-bold'},
+                            {key: 'Total Eksekusi', class: ''},
+                            {key: 'Win / Loss', class: 'text-gray-600'},
+                            {key: 'Eksekusi Bersih', class: 'font-bold'},
+                            {key: 'Max Drawdown (%)', class: 'font-medium text-rose-600'}
+                        ];
+
+                        let bIdx = 1;
+                        for(let lbl of labelsMap) {
+                            let dataRow = rows[i + bIdx] || [];
+                            let rowHtml = `<tr><th class="sticky-col row-label text-xs">${lbl.key}</th>`;
+
+                            for(let m=1; m<=12; m++) {
+                                let val = dataRow[m] !== undefined && dataRow[m] !== "" ? String(dataRow[m]) : '-';
+                                let displayClass = lbl.class;
+
+                                // Modifikasi warna teks otomatis (Merah/Hijau)
+                                if((lbl.key === 'Profit Bersih ($)' || lbl.key === 'Pertumbuhan (%)' || lbl.key === 'Eksekusi Bersih') && val !== '-') {
+                                    displayClass += val.includes('-') ? ' text-red-600' : ' text-green-600';
+                                }
+
+                                rowHtml += `<td class="text-xs ${displayClass}">${val}</td>`;
+
+                                // Ekstraksi nilai diam-diam untuk membentuk ulang Grafik (Chart)
+                                if(lbl.key === 'Saldo Akhir ($)' && val !== '-') {
+                                    let num = parseFloat(val.replace(/[^0-9.-]+/g,""));
+                                    if(!isNaN(num)) {
+                                        chartLabels.push(`${year}-${m}`);
+                                        chartData.push(num);
+                                        finalBalance = num;
+                                        if(startCapInferred === 0) {
+                                            let profitRow = rows[i+2] || [];
+                                            let profitStr = String(profitRow[m] || "0").replace(/[^0-9.-]+/g,"");
+                                            let profitNum = parseFloat(profitStr);
+                                            if(!isNaN(profitNum)) startCapInferred = num - profitNum;
+                                        }
+                                    }
+                                }
+                                if(lbl.key === 'Max Drawdown (%)' && val !== '-') {
+                                    let num = parseFloat(val.replace(/[^0-9.-]+/g,""));
+                                    if(!isNaN(num) && num < globalMaxDD) globalMaxDD = num;
+                                }
+                            }
+
+                            // Kolom "Total" Paling Kanan
+                            let totVal = dataRow[13] !== undefined && dataRow[13] !== "" ? String(dataRow[13]) : '-';
+                            let totClass = lbl.class;
+                            if((lbl.key === 'Profit Bersih ($)' || lbl.key === 'Pertumbuhan (%)' || lbl.key === 'Eksekusi Bersih') && totVal !== '-') {
+                                totClass += totVal.includes('-') ? ' text-red-600' : ' text-green-600';
+                            }
+
+                            rowHtml += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-gray-200 text-xs ${totClass}">${totVal}</td></tr>`;
+                            html += rowHtml;
+                            bIdx++;
+                        }
+                        i += 8; // Lompati baris dalam blok tahun ini karena sudah diproses semua
+                    }
+                }
+
+                if(startCapInferred > 0) chartData.unshift(startCapInferred);
+                else chartData.unshift(finalBalance); 
+
+                let totalGrowthReal = startCapInferred > 0 ? ((finalBalance - startCapInferred) / startCapInferred) * 100 : 0;
+
+                // Tembakkan langsung ke UI
+                document.getElementById('resultsTableBody').innerHTML = html;
+                document.getElementById('futureValue').textContent = formatUSD(finalBalance);
+                document.getElementById('totalGrowth').textContent = `${totalGrowthReal >= 0 ? '+' : ''}${totalGrowthReal.toFixed(2)}%`;
+                document.getElementById('maxDrawdownDisplay').textContent = `${globalMaxDD.toFixed(2)}%`;
+                document.getElementById('maxDrawdownValueDisplay').textContent = "N/A (Mode Rekap)";
+                document.getElementById('riskCapitalDisplay').textContent = "N/A (Mode Rekap)";
+
+                renderChart(chartLabels, chartData);
+
+                // Sembunyikan fitur spesifik yang tidak bisa dihitung dari rekap
+                document.getElementById('riskMetricsDashboard').classList.add('hidden');
+                document.getElementById('advancedCharts').classList.add('hidden');
+                
+                if(startCapInferred > 0) document.getElementById('investmentAmount').value = startCapInferred;
+            };
+
+            csvFileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const fileName = file.name.toLowerCase();
+                    if (!fileName.endsWith('.csv') && !fileName.endsWith('.xlsx')) {
+                        alert("Format File Ditolak!\nSistem hanya menerima file dengan ekstensi .xlsx atau .csv.");
+                        e.target.value = ''; 
+                        return;
+                    }
+
+                    lastFileName = file.name; 
+                    fileStatusText.textContent = `Memproses: ${file.name}...`;
+                    fileStatusText.className = "text-[10px] text-blue-600 font-bold mt-1 leading-tight";
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        try {
+                            const data = new Uint8Array(event.target.result);
+                            const workbook = XLSX.read(data, {type: 'array'});
+                            const firstSheetName = workbook.SheetNames[0];
+                            const worksheet = workbook.Sheets[firstSheetName];
+                            
+                            // 1. Uji Tes untuk Format Sinyal Mentah (Laporan Pips)
+                            const rawDataObj = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+                            const firstRowObj = rawDataObj.length > 0 ? rawDataObj[0] : {};
+                            const requiredKeys = ['Aset', 'Posisi', 'Entry', 'Risk (Pips)', 'Reward (Pips)', 'Status', 'Close'];
+                            const getColumnKey = (obj, colName) => Object.keys(obj).find(k => k.trim().toLowerCase() === colName.toLowerCase());
+                            const isTradeFormat = rawDataObj.length > 0 && requiredKeys.every(req => getColumnKey(firstRowObj, req) !== undefined);
+
+                            // 2. Uji Tes untuk Format Rekapitulasi (Laporan Capped Investasi)
+                            const rowsAsArray = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                            const firstRowStr = rowsAsArray.length > 0 ? rowsAsArray[0].map(String).join("").toUpperCase() : "";
+                            const isSummaryFormat = firstRowStr.includes('TAHUN') && firstRowStr.includes('BULAN') && firstRowStr.includes('TOTAL');
+
+                            // KEPUTUSAN KECERDASAN BUATAN:
+                            if (isTradeFormat) {
+                                uploadedCSVData = rawDataObj.map(row => {
+                                    return {
+                                        'Aset': String(row[getColumnKey(row, 'Aset')] || '').trim(),
+                                        'Posisi': String(row[getColumnKey(row, 'Posisi')] || '').trim(),
+                                        'Entry': parseFloat(row[getColumnKey(row, 'Entry')]),
+                                        'SL': parseFloat(row[getColumnKey(row, 'SL')]),
+                                        'TP': parseFloat(row[getColumnKey(row, 'TP')]),
+                                        'Risk (Pips)': parseFloat(row[getColumnKey(row, 'Risk (Pips)')]),
+                                        'Reward (Pips)': parseFloat(row[getColumnKey(row, 'Reward (Pips)')]),
+                                        'Status': String(row[getColumnKey(row, 'Status')] || '').trim().toUpperCase(),
+                                        'Open': row[getColumnKey(row, 'Open')],
+                                        'Close': row[getColumnKey(row, 'Close')]
+                                    };
+                                }).filter(row => row['Status'] && row['Close'] && !isNaN(row['Risk (Pips)'])); 
+                                
+                                uploadedCSVData.sort((a, b) => new Date(a['Close']) - new Date(b['Close']));
+                                
+                                if(uploadedCSVData.length > 0) {
+                                    dropZone.classList.add('uploaded');
+                                    fileStatusText.textContent = `Sukses: ${file.name} (${uploadedCSVData.length} Sinyal)`;
+                                    fileStatusText.className = "text-[10px] text-green-700 font-bold mt-1 leading-tight";
+                                    
+                                    updateInstrumentFromData();
+                                    saveToStorage();
+                                    calculateFromCSV();
+                                } else {
+                                    throw new Error("Tidak ada data trade yang valid/selesai.");
+                                }
+                            } 
+                            else if (isSummaryFormat) {
+                                restoreSummaryFromData(rowsAsArray);
+                                fileStatusText.textContent = `Sukses: Memuat Rekap (${file.name})`;
+                                fileStatusText.className = "text-[10px] text-green-700 font-bold mt-1 leading-tight";
+                                dropZone.classList.add('uploaded');
+                            } 
+                            else {
+                                alert("Format File Ditolak!\nPastikan Anda hanya mengunggah file yang dihasilkan oleh sistem LEODRA:\n1. Laporan Pips (Sinyal Mentah)\nATAU\n2. Laporan Capped Investasi (Rekap Bulanan)");
+                                fileStatusText.textContent = "Gagal memuat format file.";
+                                fileStatusText.className = "text-[10px] text-red-600 font-bold mt-1 leading-tight";
+                                dropZone.classList.remove('uploaded');
+                                uploadedCSVData = null;
+                            }
+
+                        } catch(error) {
+                            alert("Gagal membaca file Excel/CSV. Pastikan format file tidak rusak.");
+                            console.error(error);
+                            fileStatusText.textContent = "Gagal memuat file (Error).";
+                            fileStatusText.className = "text-[10px] text-red-600 font-bold mt-1 leading-tight";
+                            dropZone.classList.remove('uploaded');
+                        }
+                    };
+                    reader.readAsArrayBuffer(file);
+                    e.target.value = ''; // Reset input
+                }
+            });
+            // ▲▲▲ AKHIR PERBAIKAN MESIN PARSER EXCEL ▲▲▲
+
+            calculateBtn.addEventListener('click', () => {
+                if (!uploadedCSVData || uploadedCSVData.length === 0) { 
+                    alert("Mohon unggah file Laporan Pips (Sinyal Mentah) terlebih dahulu untuk mengkalkulasi ulang proyektor."); 
+                    return; 
+                }
+                calculateFromCSV(); saveToStorage(); 
+            });
+
+            function calculateFromCSV() {
+                resultsTableBody.innerHTML = '';
+                let startCapital = parseFloat(investmentAmountInput.value); startCapitalGlobal = startCapital;
+                const riskPercent = parseFloat(riskPerTradePercentageInput.value);
+                const targetInputValue = monthlyReturnInput.value;
+                let isCappedMode = !(!targetInputValue || targetInputValue.trim() === "" || parseFloat(targetInputValue) === 0);
+                let targetMonthlyPct = isCappedMode ? parseFloat(targetInputValue) : 0;
+                const monthlyDeposit = parseFloat(monthlyDepositInput.value) || 0;
+                const monthlyWithdrawal = parseFloat(monthlyWithdrawalInput.value) || 0;
+                const showComparison = compareChartToggle.checked && isCappedMode;
+
+                if (isNaN(startCapital) || isNaN(riskPercent)) { alert("Isi Modal dan Risiko"); return; }
+
+                const monthlyBuckets = {};
+                uploadedCSVData.forEach(trade => {
+                    const dateObj = new Date(trade['Close']); 
+                    if (isNaN(dateObj.getTime())) return;
+                    const key = `${dateObj.getFullYear()}-${dateObj.getMonth()}`;
+                    if (!monthlyBuckets[key]) monthlyBuckets[key] = []; 
+                    monthlyBuckets[key].push(trade);
+                });
+
+                const monthlyData = {}; const chartLabels = ['Start']; const chartDataPoints = [startCapital]; const chartComparisonPoints = [startCapital]; const drawdownSeries = [0];
+                let currentBalance = startCapital; let riskCapital = startCapital; let compFlatBalance = startCapital;
+                let globalPeakBalance = startCapital; let globalMaxDD = 0; let globalMaxDDValue = 0; 
+                let grossWin = 0; let grossLoss = 0; let winCount = 0; let totalCount = 0; const monthlyReturnsForMetrics = [];
+
+                // --- VARIABEL TRACKING GRAFIK PER TRADE ---
+                let curveBalance = startCapital;
+                let curveFlatBalance = startCapital;
+                let curvePeak = startCapital;
+                // ------------------------------------------
+
+                const sortedKeys = Object.keys(monthlyBuckets).sort((a,b) => { const [yA, mA] = a.split('-').map(Number); const [yB, mB] = b.split('-').map(Number); return yA - yB || mA - mB; });
+
+                sortedKeys.forEach(key => {
+                    const trades = monthlyBuckets[key]; const [year, month] = key.split('-').map(Number);
+                    const monthStartBalance = currentBalance; 
+                    const riskAmount = riskCapital * (riskPercent / 100); const shadowRiskAmount = startCapital * (riskPercent / 100);
+                    let monthlyRealizedPnL = 0; let shadowMonthlyPnL = 0; let minLot = 99999; let maxLot = 0;
+                    let monthPeakBalance = monthStartBalance; let runningMonthBalance = monthStartBalance; let currentMonthMaxDD = 0; 
+                    let monthlyWinCount = 0; let monthlyLossCount = 0; let monthlyTotalCount = 0; let tempGlobalBalance = currentBalance;
+
+                    trades.forEach(trade => {
+                        const slPips = parseFloat(trade['Risk (Pips)']); 
+                        let tradePair = trade['Aset'] || "";
+                        // Logika Nilai Pips (0.1 jika Nasdaq, 10 untuk Mayoritas Forex/XAU)
+                        let pipValue = (tradePair.toUpperCase().includes('NAS')) ? 0.1 : 10;
+                        
+                        let calculatedLot = 0.01;
+                        if (!isNaN(slPips) && slPips > 0) calculatedLot = riskAmount / (slPips * pipValue);
+                        if (calculatedLot < 0.01) calculatedLot = 0.01;
+                        if(calculatedLot < minLot) minLot = calculatedLot; if(calculatedLot > maxLot) maxLot = calculatedLot;
+
+                        let profitLoss = 0; let shadowPL = 0; const status = trade['Status'] ? trade['Status'].toUpperCase() : ''; 
+                        monthlyTotalCount++;
+                        
+                        // Asumsi risk:reward dinamis, tapi kita pakai standar kalkulasi sistem dasar 
+                        // Catatan: Ini adalah simulasi risk:reward berdasarkan lot terhitung.
+                        // Jika Anda butuh reward dinamis, maka bisa ambil dari trade['Reward (Pips)'] * pipValue * lot
+                        let rPips = parseFloat(trade['Reward (Pips)']);
+                        if (status.includes('WIN')) { 
+                            profitLoss = calculatedLot * rPips * pipValue; 
+                            shadowPL = (shadowRiskAmount / (slPips * pipValue)) * rPips * pipValue; 
+                            grossWin += profitLoss; winCount++; monthlyWinCount++; 
+                        } 
+                        else if (status.includes('LOSS')) { 
+                            profitLoss = -riskAmount; 
+                            shadowPL = -shadowRiskAmount; 
+                            grossLoss += Math.abs(profitLoss); monthlyLossCount++; 
+                        }
+                        
+                        totalCount++; monthlyRealizedPnL += profitLoss; shadowMonthlyPnL += shadowPL;
+                        
+                        // --- REKAM GRAFIK PER TRADE AGAR MINUS/LOSS TERLIHAT ---
+                        curveBalance += profitLoss;
+                        curveFlatBalance += shadowPL;
+                        if (curveBalance > curvePeak) curvePeak = curveBalance;
+                        let currentTradeDD = curvePeak > 0 ? -(((curvePeak - curveBalance) / curvePeak) * 100) : 0;
+                        
+                        let shortDate = trade['Close'] ? new Date(trade['Close']).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: '2-digit'}) : `T${totalCount}`;
+                        chartLabels.push(shortDate);
+                        chartDataPoints.push(curveBalance);
+                        chartComparisonPoints.push(curveFlatBalance);
+                        drawdownSeries.push(currentTradeDD);
+                        // -------------------------------------------------------
+
+                        runningMonthBalance += profitLoss;
+                        if (runningMonthBalance > monthPeakBalance) monthPeakBalance = runningMonthBalance;
+                        else { const dd = ((monthPeakBalance - runningMonthBalance) / monthPeakBalance) * 100; if (dd > currentMonthMaxDD) currentMonthMaxDD = dd; }
+
+                        tempGlobalBalance += profitLoss;
+                        if (tempGlobalBalance > globalPeakBalance) globalPeakBalance = tempGlobalBalance;
+                        else {
+                            const currentDDVal = globalPeakBalance - tempGlobalBalance; const ddPct = (currentDDVal / globalPeakBalance) * 100;
+                            if (ddPct > globalMaxDD) { globalMaxDD = ddPct; globalMaxDDValue = currentDDVal; }
+                        }
+                    });
+
+                    currentBalance = monthStartBalance + monthlyRealizedPnL + monthlyDeposit - monthlyWithdrawal;
+                    compFlatBalance += shadowMonthlyPnL + monthlyDeposit - monthlyWithdrawal; 
+
+                    // --- REKAM GRAFIK ARUS KAS BULANAN (JIKA ADA DEPOSIT/WD) ---
+                    if (monthlyDeposit > 0 || monthlyWithdrawal > 0) {
+                        curveBalance += (monthlyDeposit - monthlyWithdrawal);
+                        curveFlatBalance += (monthlyDeposit - monthlyWithdrawal);
+                        if (curveBalance > curvePeak) curvePeak = curveBalance;
+                        let eomDD = curvePeak > 0 ? -(((curvePeak - curveBalance) / curvePeak) * 100) : 0;
+                        
+                        chartLabels.push(`Akhir Bln (${month+1})`);
+                        chartDataPoints.push(curveBalance);
+                        chartComparisonPoints.push(curveFlatBalance);
+                        drawdownSeries.push(eomDD);
+                    }
+                    // -----------------------------------------------------------
+
+                    if (currentBalance > globalPeakBalance) globalPeakBalance = currentBalance;
+
+                    const actualGrowthPct = (monthlyRealizedPnL / startCapital) * 100;
+
+                    if (isCappedMode) { if (monthlyRealizedPnL > 0) { if (actualGrowthPct >= targetMonthlyPct) riskCapital = currentBalance; } else { riskCapital = currentBalance; } } 
+                    else { riskCapital = startCapital; }
+
+                    monthlyReturnsForMetrics.push(actualGrowthPct);
+                    monthlyData[key] = { year, month, startBalance: monthStartBalance, endBalance: currentBalance, riskCapitalBase: riskCapital, lotSizes: [minLot, maxLot], actualGrowthPct: actualGrowthPct, monthlyRealizedPnL: monthlyRealizedPnL, maxDD: currentMonthMaxDD, winCount: monthlyWinCount, lossCount: monthlyLossCount, totalCount: monthlyTotalCount, hasData: true };
+                });
+
+                const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : grossWin;
+                const winRatePct = totalCount > 0 ? (winCount / totalCount) * 100 : 0;
+                const lossProbPct = totalCount > 0 ? 100 - winRatePct : 0;
+                const avgReturn = average(monthlyReturnsForMetrics); const stdDev = calculateStandardDeviation(monthlyReturnsForMetrics); const downsideDev = calculateDownsideDeviation(monthlyReturnsForMetrics, 0); 
+                let sharpeRatio = stdDev > 0 ? (avgReturn / stdDev) * Math.sqrt(12) : 0;
+                let sortinoRatioStr = downsideDev > 0 ? ((avgReturn / downsideDev) * Math.sqrt(12)).toFixed(2) : (avgReturn > 0 ? "∞" : "0.00");
+
+                document.getElementById('profitFactorVal').textContent = profitFactor.toFixed(2); document.getElementById('winRateVal').textContent = winRatePct.toFixed(2) + '%';
+                document.getElementById('lossProbVal').textContent = lossProbPct.toFixed(2) + '%'; document.getElementById('sharpeRatioVal').textContent = sharpeRatio.toFixed(2);
+                document.getElementById('sortinoRatioVal').textContent = sortinoRatioStr;
+                
+                riskDashboard.classList.remove('hidden'); advancedCharts.classList.remove('hidden');
+
+                const uniqueYears = [...new Set(sortedKeys.map(k => monthlyData[k].year))].sort();
+                uniqueYears.forEach(year => {
+                    const yearRow = document.createElement('tr'); yearRow.innerHTML = `<th class="sticky-col year-header z-20">${year}</th><td colspan="13" class="text-left year-header pl-4"><span class="opacity-90 font-light">Result - </span> ${pairSelect.value} </td>`; resultsTableBody.appendChild(yearRow);
+                    const usdRow = document.createElement('tr'); usdRow.innerHTML = `<th class="sticky-col row-label text-xs">Saldo Akhir ($)</th>`;
+                    const profitRow = document.createElement('tr'); profitRow.innerHTML = `<th class="sticky-col row-label text-xs">Profit Bersih ($)</th>`;
+                    const lotRow = document.createElement('tr'); lotRow.innerHTML = `<th class="sticky-col row-label text-xs">Lot (Min-Max)</th>`;
+                    const growthRow = document.createElement('tr'); growthRow.innerHTML = `<th class="sticky-col row-label text-xs">Pertumbuhan (%)</th>`;
+                    const execRow = document.createElement('tr'); execRow.innerHTML = `<th class="sticky-col row-label text-xs">Total Eksekusi</th>`;
+                    const plCountRow = document.createElement('tr'); plCountRow.innerHTML = `<th class="sticky-col row-label text-xs">Win / Loss</th>`;
+                    const netExecRow = document.createElement('tr'); netExecRow.innerHTML = `<th class="sticky-col row-label text-xs">Eksekusi Bersih</th>`;
+                    const ddRow = document.createElement('tr'); ddRow.innerHTML = `<th class="sticky-col row-label text-xs">Max Drawdown (%)</th>`;
+
+                    let yearStart = 0; let yearEnd = 0; let firstMonth = true; let yearMaxDDs = []; let yearWin = 0; let yearLoss = 0; let yearTotalExec = 0; let yearTotalProfit = 0; 
+                    for (let m = 0; m < 12; m++) {
+                        const data = monthlyData[`${year}-${m}`];
+                        if (data) {
+                            if(firstMonth) { yearStart = data.startBalance; firstMonth = false; } yearEnd = data.endBalance; yearMaxDDs.push(data.maxDD);
+                            yearWin += data.winCount; yearLoss += data.lossCount; yearTotalExec += data.totalCount; yearTotalProfit += data.monthlyRealizedPnL;
+                            usdRow.innerHTML += `<td>${formatK(data.endBalance)}</td>`;
+                            profitRow.innerHTML += `<td class="text-xs font-bold ${data.monthlyRealizedPnL >= 0 ? 'text-green-600' : 'text-red-600'}">${formatK(data.monthlyRealizedPnL)}</td>`;
+                            lotRow.innerHTML += `<td class="text-xs">${data.lotSizes[0].toFixed(2)}-${data.lotSizes[1].toFixed(2)}</td>`;
+                            
+                            const actualVal = data.actualGrowthPct; let colorClass = "text-gray-400";
+                            if (isCappedMode) { if (actualVal >= targetMonthlyPct) colorClass = "text-green-600 font-bold"; else if (actualVal > 0) colorClass = "text-orange-500 font-bold"; else if (actualVal < 0) colorClass = "text-red-600 font-bold"; } 
+                            else { if (actualVal > 0) colorClass = "text-green-600 font-bold"; else if (actualVal < 0) colorClass = "text-red-600 font-bold"; }
+                            growthRow.innerHTML += `<td class="${colorClass}"><div>${actualVal > 0 ? '+' : ''}${actualVal.toFixed(2)}%</div></td>`;
+                            execRow.innerHTML += `<td class="text-xs">${data.totalCount}</td>`; plCountRow.innerHTML += `<td class="text-xs text-gray-600">${data.winCount} / ${data.lossCount}</td>`;
+                            const net = data.winCount - data.lossCount; netExecRow.innerHTML += `<td class="text-xs font-bold ${net >= 0 ? 'text-green-600' : 'text-red-600'}">${net > 0 ? '+' : ''}${net}</td>`;
+                            ddRow.innerHTML += `<td class="${data.maxDD > 0 ? 'text-red-500' : 'text-gray-400'} text-xs font-medium">-${data.maxDD.toFixed(2)}%</td>`;
+                        } else {
+                            [usdRow, profitRow, lotRow, growthRow, execRow, plCountRow, netExecRow, ddRow].forEach(row => row.innerHTML += `<td class="text-gray-300">-</td>`);
+                        }
+                    }
+                    
+                    let annGrowth = (yearTotalProfit / startCapital) * 100;
+                    usdRow.innerHTML += `<td class="net-profit-cell sticky right-0 z-10 border-l border-green-200">${formatUSD(yearEnd)}</td>`;
+                    profitRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-gray-200 font-bold ${yearTotalProfit >= 0 ? 'text-green-600' : 'text-red-600'}">${formatUSD(yearTotalProfit)}</td>`;
+                    lotRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10"></td>`;
+                    growthRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-green-200 ${annGrowth>=0?'text-green-600':'text-red-600'} font-bold">${annGrowth>0?'+':''}${annGrowth.toFixed(2)}%</td>`;
+                    execRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-gray-200 font-bold">${yearTotalExec}</td>`;
+                    plCountRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-gray-200 text-xs">${yearWin} / ${yearLoss}</td>`;
+                    const yearNet = yearWin - yearLoss; netExecRow.innerHTML += `<td class="bg-gray-50 sticky right-0 z-10 border-l border-gray-200 font-bold ${yearNet >= 0 ? 'text-green-600' : 'text-red-600'}">${yearNet > 0 ? '+' : ''}${yearNet}</td>`;
+                    ddRow.innerHTML += `<td class="bg-red-50 sticky right-0 z-10 border-l border-red-200 text-red-600 font-bold">-${(yearMaxDDs.length > 0 ? Math.max(...yearMaxDDs) : 0).toFixed(2)}%</td>`;
+
+                    [usdRow, profitRow, lotRow, growthRow, execRow, plCountRow, netExecRow, ddRow].forEach(row => resultsTableBody.appendChild(row));
+                });
+
+                futureValueSpan.textContent = formatUSD(currentBalance); riskCapitalDisplaySpan.textContent = formatUSD(riskCapital);
+                const totalGrowthPct = ((currentBalance - startCapital) / startCapital) * 100; totalGrowthSpan.textContent = `${totalGrowthPct > 0 ? '+' : ''}${totalGrowthPct.toFixed(2)}%`;
+                maxDrawdownDisplaySpan.textContent = `-${globalMaxDD.toFixed(2)}%`; maxDrawdownValueDisplaySpan.textContent = `-${formatUSD(globalMaxDDValue)}`;
+
+                renderChart(chartLabels, chartDataPoints, showComparison ? chartComparisonPoints : null);
+                renderDrawdownChart(chartLabels, drawdownSeries); renderHeatmap(monthlyData, uniqueYears);
+            }
+
+            resetBtn.addEventListener('click', () => { localStorage.removeItem(STORAGE_KEY); location.reload(); });
+            downloadExcelBtn.addEventListener('click', () => exportToCsv('Laporan_Capped_Investasi.csv'));
+            downloadPdfBtn.addEventListener('click', exportToPdf);
+
+            window.addEventListener('resize', () => {
+                if(myChart) { setTimeout(() => myChart.resize(), 100); }
+                if(drawdownChart) { setTimeout(() => drawdownChart.resize(), 100); }
+            });
+
+            loadFromStorage();
+        });
+
+        // ---------------- JS HEADER & SIDEBAR LOGIC ----------------
+        function updateHeaderTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ':');
+            const dateStr = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+            const elClock = document.getElementById("headerRealTimeClock"); if (elClock) elClock.textContent = timeStr;
+            const elDate = document.getElementById("headerRealTimeDate"); if (elDate) elDate.textContent = dateStr;
+        }
+
+        // Toggle Mobile Menu (DIPERBARUI 100% Sesuai Logika Langganan)
+        window.toggleMenu = function() {
+            const m = document.getElementById('mobile-menu');
+            const iconMenu = document.getElementById('icon-menu');
+            const iconClose = document.getElementById('icon-close');
+            
+            if(m) { 
+                m.classList.toggle('translate-x-full'); 
+                const isOpen = !m.classList.contains('translate-x-full');
+                
+                // Atur agar body tidak bisa di-scroll saat menu terbuka
+                document.body.style.overflow = isOpen ? 'hidden' : 'auto'; 
+                
+                // Logika Animasi Tombol Hamburger to Cross
+                if(isOpen) {
+                    if(iconMenu) { iconMenu.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconMenu.classList.add('scale-0', 'rotate-90', 'opacity-0'); }
+                    if(iconClose) { iconClose.classList.remove('scale-0', '-rotate-90', 'opacity-0'); iconClose.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                } else {
+                    if(iconClose) { iconClose.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconClose.classList.add('scale-0', '-rotate-90', 'opacity-0'); }
+                    if(iconMenu) { iconMenu.classList.remove('scale-0', 'rotate-90', 'opacity-0'); iconMenu.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                }
+            }
+        }
+
+        window.toggleSidebarCollapse = function() {
+            const sidebar = document.getElementById('desktop-sidebar');
+            const wrapper = document.getElementById('main-wrapper');
+            sidebar.classList.toggle('is-collapsed');
+            if (sidebar.classList.contains('is-collapsed')) {
+                wrapper.classList.remove('md:ml-64', 'md:w-[calc(100%-16rem)]'); wrapper.classList.add('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+            } else {
+                wrapper.classList.add('md:ml-64', 'md:w-[calc(100%-16rem)]'); wrapper.classList.remove('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+            }
+            setTimeout(() => { if (myChart) myChart.resize(); if(drawdownChart) drawdownChart.resize(); }, 300);
+        }
+
+        function loadUserData() {
+            const userStr = localStorage.getItem("user");
+            const mobileAvatar = document.getElementById('mobile-user-avatar');
+            const desktopAvatar = document.getElementById('desktop-user-avatar');
+            const desktopUser = document.getElementById('desktop-user-info');
+            const mobileUserName = document.getElementById('mobile-user-name');
+            const mobileUserEmail = document.getElementById('mobile-user-email');
+            const mobileTime = document.getElementById('mobile-user-time');
+            
+            if(userStr) {
+                try {
+                    const u = JSON.parse(userStr); 
+                    const name = u.name || u.email || "User"; 
+                    const email = u.email || "";
+                    let regTime = u.timestamp || "Aktif";
+                    
+                    if(desktopUser) desktopUser.innerHTML = name;
+                    if(mobileUserName) mobileUserName.textContent = name;
+                    if(mobileUserEmail) mobileUserEmail.textContent = email;
+                    if(mobileTime) mobileTime.textContent = regTime;
+                    
+                    const avatarUrl = u.picture || u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0f172a&color=fff&bold=true`;
+                    if(mobileAvatar) mobileAvatar.src = avatarUrl;
+                    if(desktopAvatar) desktopAvatar.src = avatarUrl;
+                    
+                } catch(e){}
+            } else {
+                if(desktopUser) { desktopUser.textContent = "Mode Tamu"; desktopUser.className = "text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather"; }
+                if(mobileUserName) mobileUserName.textContent = "Guest";
+                if(mobileUserEmail) mobileUserEmail.textContent = "Belum login";
+                if(mobileAvatar) mobileAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+                if(desktopAvatar) desktopAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+            }
+        }
+
+        window.logout = function() {
+            if(confirm("Keluar dari sesi ini?")) { localStorage.removeItem("user"); localStorage.removeItem("token"); window.location.href='login.html'; }
+        }
+    </script>
+</body>
+</html>
